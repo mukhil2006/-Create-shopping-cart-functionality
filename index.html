@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AETHER // Premium Tech & Desk Accessories</title>
+  <!-- Google Fonts: Outfit (headings) and Inter (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Background Ambient Glow -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <!-- Header Navigation -->
+  <header class="app-header">
+    <div class="header-container container">
+      <div class="brand">
+        <div class="logo-icon">
+          <i data-lucide="shield-half"></i>
+        </div>
+        <h1>AETHER<span>// STORE</span></h1>
+      </div>
+
+      <!-- Quick Search Bar -->
+      <div class="search-wrapper">
+        <i data-lucide="search" class="search-icon"></i>
+        <input type="text" id="search-input" placeholder="Search premium gear..." aria-label="Search products">
+        <button id="clear-search-btn" class="clear-search-btn" style="display: none;">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <!-- Actions -->
+      <div class="header-actions">
+        <!-- Theme Toggle -->
+        <button id="theme-toggle-btn" class="icon-btn" aria-label="Toggle Theme">
+          <i data-lucide="sun" class="sun-icon"></i>
+          <i data-lucide="moon" class="moon-icon"></i>
+        </button>
+
+        <!-- Wishlist -->
+        <button id="wishlist-toggle-btn" class="icon-btn" aria-label="View Wishlist">
+          <i data-lucide="heart"></i>
+          <span class="badge" id="wishlist-badge">0</span>
+        </button>
+
+        <!-- Shopping Cart Trigger -->
+        <button id="cart-trigger-btn" class="cart-trigger" aria-label="View Shopping Cart">
+          <div class="cart-icon-wrapper">
+            <i data-lucide="shopping-bag"></i>
+            <span class="badge" id="cart-badge">0</span>
+          </div>
+          <span class="cart-trigger-text">Cart</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Showcase Container -->
+  <main class="main-container container">
+    <!-- Breadcrumbs / Active state -->
+    <div class="store-meta">
+      <div class="breadcrumb">Store &gt; <span id="current-category-breadcrumb">All Products</span></div>
+      <div class="results-count"><span id="filtered-count">0</span> items found</div>
+    </div>
+
+    <div class="store-layout">
+      <!-- Sidebar Filters -->
+      <aside class="sidebar-filters">
+        <div class="filter-section">
+          <h3>Categories</h3>
+          <div class="category-buttons">
+            <button class="cat-btn active" data-category="all">
+              <i data-lucide="grid"></i> All Products
+            </button>
+            <button class="cat-btn" data-category="audio">
+              <i data-lucide="headphones"></i> Audio
+            </button>
+            <button class="cat-btn" data-category="keyboards">
+              <i data-lucide="keyboard"></i> Keyboards
+            </button>
+            <button class="cat-btn" data-category="displays">
+              <i data-lucide="monitor"></i> Displays
+            </button>
+            <button class="cat-btn" data-category="mice">
+              <i data-lucide="mouse"></i> Mice
+            </button>
+            <button class="cat-btn" data-category="desk-accessories">
+              <i data-lucide="shapes"></i> Desk Accessories
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-section">
+          <h3>Price Range</h3>
+          <div class="price-range-wrapper">
+            <input type="range" id="price-slider" min="0" max="600" step="10" value="600" aria-label="Filter by maximum price">
+            <div class="price-labels">
+              <span>$0</span>
+              <span id="price-limit-display">Max: $600</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-section">
+          <h3>Sort By</h3>
+          <div class="select-wrapper">
+            <select id="sort-select" aria-label="Sort products">
+              <option value="featured">Featured</option>
+              <option value="price-low">Price: Low to High</option>
+              <option value="price-high">Price: High to Low</option>
+              <option value="rating">Top Rated</option>
+            </select>
+            <i data-lucide="chevron-down" class="select-chevron"></i>
+          </div>
+        </div>
+
+        <button id="reset-filters-btn" class="secondary-btn btn-block">
+          <i data-lucide="rotate-ccw"></i> Reset Filters
+        </button>
+      </aside>
+
+      <!-- Products Grid -->
+      <section class="products-section">
+        <!-- Empty State -->
+        <div id="no-products-state" class="empty-state" style="display: none;">
+          <i data-lucide="package-search" class="empty-icon"></i>
+          <h3>No products match your criteria</h3>
+          <p>Try adjustments in search text or categories filter.</p>
+          <button id="clear-filters-empty-btn" class="primary-btn">Clear All Filters</button>
+        </div>
+
+        <!-- Catalog Grid -->
+        <div id="products-grid" class="products-grid">
+          <!-- Dynamic products injected here -->
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Shopping Cart Drawer (Right aligned slide-out) -->
+  <div id="cart-drawer-overlay" class="drawer-overlay" aria-hidden="true">
+    <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+      <div class="drawer-header">
+        <h2 id="cart-title"><i data-lucide="shopping-cart"></i> Your Cart</h2>
+        <div class="drawer-header-actions">
+          <button id="clear-cart-btn" class="text-btn text-danger" title="Clear all items">
+            <i data-lucide="trash-2"></i> Clear
+          </button>
+          <button id="cart-close-btn" class="close-btn" aria-label="Close Cart">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="drawer-body">
+        <!-- Empty Cart View -->
+        <div id="empty-cart-view" class="empty-state">
+          <div class="cart-empty-art">
+            <i data-lucide="shopping-bag" class="empty-icon"></i>
+            <span class="sparkle s1">✨</span>
+            <span class="sparkle s2">✨</span>
+          </div>
+          <h3>Your cart is empty</h3>
+          <p>Find premium items in the catalog to upgrade your space.</p>
+          <button id="explore-store-btn" class="primary-btn">Explore Catalog</button>
+        </div>
+
+        <!-- Cart Items List -->
+        <div id="cart-items-list" class="cart-items-list" style="display: none;">
+          <!-- Dynamic cart items injected here -->
+        </div>
+      </div>
+
+      <div class="drawer-footer" id="cart-summary-footer" style="display: none;">
+        <!-- Coupon Code -->
+        <div class="promo-section">
+          <div class="promo-input-group">
+            <input type="text" id="promo-code-input" placeholder="Promo Code (e.g. WELCOME10)" aria-label="Enter coupon code">
+            <button id="promo-apply-btn" class="secondary-btn">Apply</button>
+          </div>
+          <div id="promo-status-msg" class="promo-msg"></div>
+        </div>
+
+        <!-- Pricing Summary -->
+        <div class="summary-details">
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span id="cart-subtotal">$0.00</span>
+          </div>
+          <div class="summary-row promo-applied" id="discount-row" style="display: none;">
+            <span class="flex-align">Discount <span class="badge badge-success" id="applied-promo-badge">WELCOME10</span></span>
+            <span id="cart-discount">-$0.00</span>
+          </div>
+          <div class="summary-row">
+            <span>Estimated Tax (8%)</span>
+            <span id="cart-tax">$0.00</span>
+          </div>
+          <div class="summary-row">
+            <span>Shipping</span>
+            <span id="cart-shipping">$0.00</span>
+          </div>
+          <div class="summary-row total-row">
+            <span>Total</span>
+            <span id="cart-total">$0.00</span>
+          </div>
+        </div>
+
+        <button id="checkout-btn" class="primary-btn btn-block btn-lg">
+          Proceed to Checkout <i data-lucide="arrow-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Details Modal (Popup details) -->
+  <div id="details-modal-overlay" class="modal-overlay" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <button id="details-close-btn" class="close-btn modal-close" aria-label="Close Details">
+        <i data-lucide="x"></i>
+      </button>
+      <div class="modal-body product-details-layout">
+        <div class="details-image-container">
+          <img id="details-img" src="" alt="Product Image">
+          <div class="details-badge" id="details-category-badge">Category</div>
+        </div>
+        <div class="details-info-container">
+          <h2 id="details-title">Product Title</h2>
+          <div class="details-rating-row">
+            <div class="stars" id="details-stars"></div>
+            <span class="reviews-count" id="details-reviews-count">(0 reviews)</span>
+          </div>
+          <div class="details-price" id="details-price">$0.00</div>
+          <p class="details-description" id="details-description">Product description here.</p>
+          
+          <div class="details-specs-section">
+            <h3>Key Specifications</h3>
+            <ul id="details-specs-list">
+              <!-- Dynamically populated -->
+            </ul>
+          </div>
+
+          <div class="details-actions">
+            <div class="quantity-controls">
+              <button id="details-qty-minus" class="qty-btn" aria-label="Decrease quantity">
+                <i data-lucide="minus"></i>
+              </button>
+              <span id="details-qty-val" class="qty-val">1</span>
+              <button id="details-qty-plus" class="qty-btn" aria-label="Increase quantity">
+                <i data-lucide="plus"></i>
+              </button>
+            </div>
+            <button id="details-add-to-cart-btn" class="primary-btn flex-grow">
+              <i data-lucide="shopping-cart"></i> Add to Cart
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout Modal / Multistep Simulation -->
+  <div id="checkout-modal-overlay" class="modal-overlay" aria-hidden="true">
+    <div class="modal-card checkout-modal-card" role="dialog" aria-modal="true">
+      <button id="checkout-close-btn" class="close-btn modal-close" aria-label="Close Checkout">
+        <i data-lucide="x"></i>
+      </button>
+
+      <div class="checkout-layout">
+        <!-- Left: Form Steps -->
+        <div class="checkout-form-section">
+          <h2>Secure Checkout</h2>
+          
+          <!-- Stepper Indicator -->
+          <div class="checkout-stepper">
+            <div class="step active" id="step-ind-shipping">
+              <div class="step-num">1</div>
+              <div class="step-label">Shipping</div>
+            </div>
+            <div class="step-line" id="step-line-1"></div>
+            <div class="step" id="step-ind-payment">
+              <div class="step-num">2</div>
+              <div class="step-label">Payment</div>
+            </div>
+            <div class="step-line" id="step-line-2"></div>
+            <div class="step" id="step-ind-success">
+              <div class="step-num">3</div>
+              <div class="step-label">Success</div>
+            </div>
+          </div>
+
+          <!-- Step 1 Form: Shipping Details -->
+          <form id="shipping-form" class="checkout-step-content">
+            <h3>Shipping Address</h3>
+            <div class="form-grid">
+              <div class="form-group col-span-2">
+                <label for="ship-name">Full Name *</label>
+                <input type="text" id="ship-name" required placeholder="John Doe">
+              </div>
+              <div class="form-group col-span-2">
+                <label for="ship-email">Email Address *</label>
+                <input type="email" id="ship-email" required placeholder="john@example.com">
+              </div>
+              <div class="form-group col-span-2">
+                <label for="ship-address">Street Address *</label>
+                <input type="text" id="ship-address" required placeholder="123 Cyberpunk Ave">
+              </div>
+              <div class="form-group">
+                <label for="ship-city">City *</label>
+                <input type="text" id="ship-city" required placeholder="Neo City">
+              </div>
+              <div class="form-group">
+                <label for="ship-zip">Zip/Postal Code *</label>
+                <input type="text" id="ship-zip" required placeholder="10101">
+              </div>
+            </div>
+            <div class="checkout-form-actions">
+              <button type="submit" class="primary-btn btn-block">
+                Continue to Payment <i data-lucide="credit-card"></i>
+              </button>
+            </div>
+          </form>
+
+          <!-- Step 2 Form: Payment Info -->
+          <form id="payment-form" class="checkout-step-content" style="display: none;">
+            <h3>Payment Details</h3>
+            <div class="form-grid">
+              <div class="form-group col-span-2">
+                <label for="card-name">Name on Card *</label>
+                <input type="text" id="card-name" required placeholder="John Doe">
+              </div>
+              <div class="form-group col-span-2">
+                <label for="card-number">Card Number *</label>
+                <div class="input-icon-wrapper">
+                  <input type="text" id="card-number" required placeholder="4111 2222 3333 4444" maxlength="19">
+                  <i data-lucide="credit-card" class="input-icon"></i>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="card-expiry">Expiry Date *</label>
+                <input type="text" id="card-expiry" required placeholder="MM/YY" maxlength="5">
+              </div>
+              <div class="form-group">
+                <label for="card-cvv">CVV *</label>
+                <input type="password" id="card-cvv" required placeholder="•••" maxlength="4">
+              </div>
+            </div>
+            <div class="checkout-form-actions">
+              <button type="button" id="payment-back-btn" class="secondary-btn">
+                <i data-lucide="arrow-left"></i> Back
+              </button>
+              <button type="submit" class="primary-btn flex-grow">
+                Pay Now <span id="pay-amount-display">$0.00</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Step 3 View: Order Success -->
+          <div id="success-screen" class="checkout-step-content success-screen" style="display: none;">
+            <div class="success-animation-wrapper">
+              <div class="checkmark-circle">
+                <i data-lucide="check"></i>
+              </div>
+            </div>
+            <h2>Order Placed Successfully!</h2>
+            <p class="order-id-msg">Your order number is <strong id="success-order-id">#AETH-98342</strong></p>
+            <p class="order-confirmation-msg">We've sent a receipt confirmation to <span id="success-email">john@example.com</span>.</p>
+            <div class="success-actions">
+              <button id="success-done-btn" class="primary-btn">
+                Continue Shopping <i data-lucide="shopping-bag"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Order Summary Sidebar -->
+        <div class="checkout-summary-section" id="checkout-summary-sidebar">
+          <h3>Order Summary</h3>
+          <div class="checkout-items-list" id="checkout-items-list">
+            <!-- Dynamic small card items -->
+          </div>
+          <div class="checkout-summary-breakdown">
+            <div class="summary-row">
+              <span>Subtotal</span>
+              <span id="checkout-subtotal">$0.00</span>
+            </div>
+            <div class="summary-row promo-applied" id="checkout-discount-row" style="display: none;">
+              <span>Discount</span>
+              <span id="checkout-discount">-$0.00</span>
+            </div>
+            <div class="summary-row">
+              <span>Shipping</span>
+              <span id="checkout-shipping">$0.00</span>
+            </div>
+            <div class="summary-row">
+              <span>Estimated Tax</span>
+              <span id="checkout-tax">$0.00</span>
+            </div>
+            <div class="summary-row total-row">
+              <span>Grand Total</span>
+              <span id="checkout-total">$0.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification System -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Javascript Modules -->
+  <script src="products.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
